@@ -1,0 +1,100 @@
+<div class="">
+  <!-- Header -->
+  <div class="report-header">
+    <h3>Project Overview & Live Rig Data</h3>
+  </div>
+
+  <!-- ====== 1. TOP SUMMARY CARDS ====== -->
+  <div class="top-cards">
+    <mat-card class="summary-card">
+      <mat-icon>construction</mat-icon>
+      <div class="card-content">
+        <h3>Total Piles Completed</h3>
+        <p class="value text-blue-600">{{ totalPiles }}</p>
+      </div>
+    </mat-card>
+
+    <mat-card class="summary-card">
+      <mat-icon>settings_input_antenna</mat-icon>
+      <div class="card-content">
+        <h3>Active Rigs</h3>
+        <p class="value text-green-600">{{ activeRigs.active }} / {{ activeRigs.total }}</p>
+      </div>
+    </mat-card>
+
+    <mat-card class="summary-card">
+      <mat-icon>local_gas_station</mat-icon>
+      <div class="card-content">
+        <h3>Total Fuel Consumed (L)</h3>
+        <p class="value text-gray-600">{{ totalFuel }} L</p>
+      </div>
+    </mat-card>
+
+    <mat-card class="summary-card">
+      <mat-icon>donut_large</mat-icon>
+      <div class="card-content">
+        <h3>Machine Utilization (%)</h3>
+        <p class="value text-purple-600">{{ utilization }}%</p>
+      </div>
+    </mat-card>
+  </div>
+
+  <!-- ====== 2. LIVE DATA CARD ====== -->
+  <mat-card class="live-data-card">
+    <div class="live-header">
+      <div class="left">
+        <div><strong>Rig:</strong> {{ header.rigId }}</div>
+        <div><strong>Pile ID:</strong> {{ header.pileId }}</div>
+        <div><strong>Operator:</strong> {{ header.operator }}</div>
+      </div>
+      <div class="right">
+        <div class="status" [ngClass]="header.status">
+          <span class="dot"></span>
+          <span class="text">{{ header.status | titlecase }}</span>
+        </div>
+        <div class="started">
+          <small>Started:</small> {{ header.startTime | date : 'shortTime' }}
+        </div>
+        <div class="elapsed"><small>Elapsed:</small> {{ elapsedDisplay }}</div>
+      </div>
+    </div>
+
+    <div class="live-cards">
+      <mat-card class="metric-card" *ngFor="let metric of liveMetrics">
+        <div class="metric-title">{{ metric.label }}</div>
+        <div class="metric-value">{{ metric.value }}</div>
+        <div class="metric-unit">{{ metric.unit }}</div>
+      </mat-card>
+    </div>
+  </mat-card>
+
+  <!-- ====== 3. CHARTS SECTION ====== -->
+  <mat-card class="charts-card">
+    <div class="charts-header">
+      <h3>Time Distribution (Current Pile)</h3>
+      <mat-button-toggle-group [(ngModel)]="chartMode" appearance="legacy">
+        <mat-button-toggle value="bar">Bar</mat-button-toggle>
+        <mat-button-toggle value="doughnut">Donut</mat-button-toggle>
+      </mat-button-toggle-group>
+    </div>
+
+    <div class="chart-area" *ngIf="chartMode === 'bar'">
+      <canvas
+        baseChart
+        [datasets]="barChartDatasets"
+        [labels]="barChartLabels"
+        [options]="barChartOptions"
+        [type]="'bar'"
+      ></canvas>
+    </div>
+
+    <div class="chart-area" *ngIf="chartMode === 'doughnut'">
+      <canvas
+        baseChart
+        [data]="{ labels: doughnutChartLabels, datasets: [{ data: doughnutChartData }] }"
+        [options]="doughnutChartOptions"
+        [type]="'doughnut'"
+      ></canvas>
+    </div>
+  </mat-card>
+</div>

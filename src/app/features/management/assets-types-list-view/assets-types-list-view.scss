@@ -1,0 +1,35 @@
+.table-container {
+  padding: 40px;
+  border: 1px solid #ccc;
+  max-width: 100%;
+  margin: 20px auto;
+  background-color: #ffffff !important;
+
+}
+
+.mat-table {
+  background-color: #ffffff !important;
+}
+
+.table-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.inputs{
+  margin-bottom: 14px;
+}
+
+.delete-button {
+    /* Apply margin to the right of the button */
+    margin-right: 8px;
+    color: rgb(148, 2, 2);
+}
+
+.edit-button {
+    /* Apply margin to the right of the button */
+    margin-right: 8px;
+    color: green;
+}

@@ -1,0 +1,140 @@
+<div class="mat-elevation-z8 table-container">
+  <div class="heading">
+    <h3>PROJECT LIST</h3>
+  </div>
+  <div class="table-header">
+    <div class="professional-search-bar">
+      <mat-icon class="search-icon">search</mat-icon>
+      <input
+        matInput
+        (keyup)="applyFilter($event)"
+        placeholder="Search projects by name or ID"
+        aria-label="Search Project"
+        class="search-input"
+      />
+    </div>
+    <button mat-raised-button color="primary" [cModalToggle]="verticallyCenteredModal.id">
+      <mat-icon>add</mat-icon>Add Project
+    </button>
+  </div>
+
+  <table mat-table [dataSource]="dataSource" [style.background-color]="color">
+    <ng-container matColumnDef="position">
+      <th mat-header-cell *matHeaderCellDef>S.No</th>
+      <td mat-cell *matCellDef="let element">{{ element.position }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="project_id">
+      <th mat-header-cell *matHeaderCellDef>Project ID</th>
+      <td mat-cell *matCellDef="let element">{{ element.project_id }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="project_name">
+      <th mat-header-cell *matHeaderCellDef>Project Name</th>
+      <td mat-cell *matCellDef="let element">{{ element.project_name }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="start_date">
+      <th mat-header-cell *matHeaderCellDef>Start Date</th>
+      <td mat-cell *matCellDef="let element">{{ element.start_date }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="end_date">
+      <th mat-header-cell *matHeaderCellDef>End Date</th>
+      <td mat-cell *matCellDef="let element">{{ element.end_date }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef>Actions</th>
+
+      <td mat-cell *matCellDef="let element">
+        <button
+          class="edit-button"
+          mat-icon-button
+          aria-label="Example icon button with a delete icon"
+          (click)="onEdit(element); $event.stopPropagation()"
+          [cTooltip]="tooltipText"
+          cTooltipPlacement="top"
+        >
+          <mat-icon>edit</mat-icon>
+        </button>
+        <button
+          class="delete-button"
+          mat-icon-button
+          aria-label="Example icon button with a delete icon"
+          (click)="onDelete(element); $event.stopPropagation()"
+        >
+          <mat-icon>delete</mat-icon>
+        </button>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumns" class="table-head"></tr>
+
+    <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+  </table>
+
+  <mat-paginator
+    [pageSizeOptions]="[10, 20]"
+    showFirstLastButtons
+    aria-label="Select page of periodic elements"
+  >
+  </mat-paginator>
+</div>
+
+<c-modal #verticallyCenteredModal alignment="center" id="verticallyCenteredModal">
+  <c-modal-header>
+    <h5 cModalTitle>Add Project</h5>
+    <button [cModalToggle]="verticallyCenteredModal.id" cButtonClose></button>
+  </c-modal-header>
+  <c-modal-body>
+    <c-input-group class="flex-nowrap inputs">
+      <input
+        aria-describedby="addon-wrapping"
+        aria-label="Type ID"
+        cFormControl
+        placeholder="Enter Project ID"
+        [(ngModel)]="newTypeId"
+      />
+    </c-input-group>
+    <c-input-group class="flex-nowrap inputs">
+      <input
+        aria-describedby="addon-wrapping"
+        aria-label="Type Name"
+        cFormControl
+        placeholder="Enter Project Name"
+        [(ngModel)]="newTypeName"
+      />
+    </c-input-group>
+
+    <mat-form-field appearance="outline" class="inputs">
+      <mat-label>Choose Start Date</mat-label>
+      <input
+        matInput
+        [matDatepicker]="picker"
+        placeholder="Select Date"
+        [(ngModel)]="newCategory"
+      />
+      <mat-hint>MM/DD/YYYY</mat-hint>
+      <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+      <mat-datepicker #picker panelClass="modal-datepicker-panel"></mat-datepicker>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="inputs">
+      <mat-label>Choose End Date</mat-label>
+      <input
+        matInput
+        [matDatepicker]="picker1"
+        placeholder="Select Date"
+        [(ngModel)]="newCategory1"
+      />
+      <mat-hint>MM/DD/YYYY</mat-hint>
+      <mat-datepicker-toggle matIconSuffix [for]="picker1"></mat-datepicker-toggle>
+      <mat-datepicker #picker1 panelClass="modal-datepicker-panel"></mat-datepicker>
+    </mat-form-field>
+  </c-modal-body>
+  <c-modal-footer>
+    <button cButton color="primary" (click)="onSubmitNewAssetType()">Submit</button>
+    <button [cModalToggle]="verticallyCenteredModal.id" cButton color="secondary">Close</button>
+  </c-modal-footer>
+</c-modal>

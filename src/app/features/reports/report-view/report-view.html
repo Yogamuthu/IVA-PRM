@@ -1,0 +1,116 @@
+<div class="mat-elevation-z8 report-container p-4">
+
+  <div class="report-header mb-4">
+    <h3 class="text-lg font-semibold">Reports</h3>
+  </div>
+
+  <!-- Filters container -->
+  <div class="report-dropdown-filteration flex flex-wrap gap-4 mb-4">
+
+    <!-- Asset Filter -->
+    <div class="flex-1 min-w-[200px]">
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Select Asset</mat-label>
+        <mat-select [formControl]="assetCtrl" #singleSelect>
+          <mat-option>
+            <ngx-mat-select-search
+              [formControl]="AssetFilterCtrl"
+              placeholderLabel="Search asset..."
+              noEntriesFoundLabel="No matching asset found"
+            ></ngx-mat-select-search>
+          </mat-option>
+          <mat-option *ngFor="let asset of filteredAssets | async" [value]="asset">
+            {{ asset.name }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+
+  <!-- AssetType Filter -->
+    <div class="flex-1 min-w-[200px]">
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Select Asset Type</mat-label>
+        <mat-select [formControl]="assetTypeCtrl" #singleSelect>
+          <mat-option>
+            <ngx-mat-select-search
+              [formControl]="AssetTypeFilterCtrl"
+              placeholderLabel="Search asset type..."
+              noEntriesFoundLabel="No matching asset type found"
+            ></ngx-mat-select-search>
+          </mat-option>
+          <mat-option *ngFor="let assetType of filteredAssetsType | async" [value]="assetType">
+            {{ assetType.name }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+
+    <!-- Project Filter -->
+    <div class="flex-1 min-w-[200px]">
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Select Project</mat-label>
+        <mat-select [formControl]="projectCtrl" #singleSelect>
+          <mat-option>
+            <ngx-mat-select-search
+              [formControl]="ProjectFilterCtrl"
+              placeholderLabel="Search project..."
+              noEntriesFoundLabel="No matching project found"
+            ></ngx-mat-select-search>
+          </mat-option>
+          <mat-option *ngFor="let project of filteredProjects | async" [value]="project">
+            {{ project.name }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+</div>
+ <div class="report-datetime-filteration flex flex-wrap gap-4 mb-4">
+    <!-- From Date & Time -->
+    <div class="flex-1 min-w-[200px]">
+     <mat-form-field appearance="outline" floatLabel="always" class="w-full">
+        <mat-label>From Date</mat-label>
+        <input 
+          matInput 
+          [matDatepicker]="fromDatepicker" 
+          [(ngModel)]="fromDate" 
+          placeholder="Select a date">
+        <mat-datepicker #fromDatepicker></mat-datepicker>
+        <mat-datepicker-toggle [for]="fromDatepicker" matSuffix></mat-datepicker-toggle>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" floatLabel="always" class="w-full ">
+        <mat-label>From Time</mat-label>
+        <input matInput [matTimepicker]="fromTimepicker" [(ngModel)]="fromTime"  placeholder="Select time">
+        <mat-timepicker #fromTimepicker></mat-timepicker>
+        <mat-timepicker-toggle [for]="fromTimepicker" matSuffix></mat-timepicker-toggle>
+      </mat-form-field>
+    </div>
+
+    <!-- To Date & Time -->
+    <div class="flex-1 min-w-[200px]">
+      <mat-form-field appearance="outline" floatLabel="always" class="w-full">
+        <mat-label>To Date</mat-label>
+        <input matInput [matDatepicker]="toDatepicker" [(ngModel)]="toDate" placeholder="Select a date">
+        <mat-datepicker #toDatepicker></mat-datepicker>
+        <mat-datepicker-toggle [for]="toDatepicker" matSuffix></mat-datepicker-toggle>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" floatLabel="always" class="w-full ">
+        <mat-label>To Time</mat-label>
+        <input matInput [matTimepicker]="toTimepicker" [(ngModel)]="toTime"  placeholder="Select time">
+        <mat-timepicker #toTimepicker></mat-timepicker>
+        <mat-timepicker-toggle [for]="toTimepicker" matSuffix></mat-timepicker-toggle>
+      </mat-form-field>
+    </div>
+
+  </div>
+
+  <!-- Buttons -->
+  <div class="report-filteration-buttons mt-4">
+    <!-- <button cButton color="primary" class="reportfilterbutton" size="sm">Filter</button> -->
+    <button cButton color="success" class="reportdownloadbutton" size="sm" (click)="onButtonClick()">Generate Report</button>
+  </div>
+
+</div>

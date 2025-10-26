@@ -1,0 +1,50 @@
+.report-container {
+  padding: 40px;
+  border: 1px solid #ccc; 
+  max-width: 100%;
+  margin: 20px auto;
+  background-color: #ffffff !important;
+
+}
+
+.report-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+
+
+.report-dropdown-filteration{
+    display: flex;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.report-datetime-filteration{
+    display: flex;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+
+.report-filteration-buttons{
+    display: flex;
+    gap: 20px;
+    justify-content: left;
+}
+
+.reportfilterbutton{
+    color: White !important;
+    min-width: 100px;
+}
+
+.reportdownloadbutton{
+    color: White !important;
+    min-width: 100px;
+}
+
+mat-form-field {
+  margin-right: 16px !important;
+}

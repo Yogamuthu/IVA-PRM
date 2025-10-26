@@ -1,0 +1,16 @@
+<div class="layout-container" *ngIf="showLoginContainer()" >
+  <!-- Sidebar section -->
+<app-sidebar></app-sidebar>
+
+  <!-- Main routed content -->
+  <div class="layout-content">
+    <router-outlet></router-outlet>
+  </div>
+</div>
+
+
+
+<div *ngIf="!showLoginContainer()">
+  <router-outlet></router-outlet>
+</div>
+

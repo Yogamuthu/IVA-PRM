@@ -1,0 +1,44 @@
+@use '@coreui/coreui/scss/coreui';
+
+
+/* Layout container: flex for sidebar + content */
+.layout-container {
+  display: flex;
+  min-height: 100vh;
+  background-color: #f8f9fa; // light background
+}
+
+/* Sidebar */
+app-sidebar, c-sidebar {
+  flex-shrink: 0; // prevent sidebar from shrinking
+ width: 250px;
+ background-color: #FFFFFF; // dark background
+}
+
+/* Main content */
+.layout-content {
+  flex: 1;
+  padding: 1.5rem;
+  // background-color: #f1f3f5; // light gray background
+  overflow-y: auto; // scroll if content is taller than viewport
+}
+
+/* Optional: handle small screens */
+@media (max-width: 768px) {
+  .layout-container {
+    flex-direction: column;
+  }
+
+  app-sidebar, c-sidebar {
+    width: 100%;
+  }
+
+
+}
+
+
+
+::ng-deep .cdk-overlay-container,
+::ng-deep .cdk-overlay-pane {
+  z-index: 2000 !important; /* higher than CoreUI modal */
+}

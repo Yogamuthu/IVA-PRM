@@ -1,0 +1,85 @@
+<!-- Top bar -->
+<div class="d-flex align-items-center gap-2 p-2 shadow-sm bg-white sticky-top">
+  <button *ngIf="isMobile()" class="btn btn-outline-primary d-lg-none" (click)="toggleSidebar()">
+    <mat-icon>menu</mat-icon>
+  </button>
+
+  <!-- Mobile backdrop -->
+  <div *ngIf="isMobile() && sidebarVisible()" class="mobile-backdrop d-lg-none" (click)="toggleSidebar()"></div>
+
+  <!-- Breadcrumb -->
+  <nav aria-label="breadcrumb" [class.show]="sidebarVisible()">
+    <ol class="breadcrumb mb-0">
+      <li *ngFor="let part of breadcrumbParts(); let isLast = last" class="breadcrumb-item" [ngClass]="{ 'active': isLast }">
+        <a *ngIf="!isLast" [routerLink]="getLinkFor(part)">{{ part }}</a>
+        <span *ngIf="isLast">{{ part }}</span>
+      </li>
+    </ol>
+  </nav>
+</div>
+
+<!-- Sidebar -->
+<c-sidebar
+  #appSidebar="cSidebar"
+  [visible]="sidebarVisible()"
+  (visibleChange)="handleVisibilityChange($event)"
+  class="sidebar-custom"
+  [ngClass]="{ 'show': sidebarVisible() }"
+  position="fixed"
+  [overlaid]="isMobile()"
+>
+  <c-sidebar-header class="sidebar-header-custom border-bottom">
+    <c-sidebar-brand class="fw-bold fs-5 text-primary">Piling Rig Monitoring</c-sidebar-brand>
+    <!-- Close button -->
+    <button *ngIf="isMobile()" class="btn btn-sm btn-outline-secondary border-0 sidebar-close-btn" 
+      (click)="closeSidebar()" (touchend)="closeSidebar()" aria-label="Close sidebar" type="button">
+      <mat-icon>close</mat-icon>
+    </button>
+  </c-sidebar-header>
+
+  <c-sidebar-nav>
+    <ul class="nav flex-column">
+     <li *ngFor="let item of navItems()" class="nav-item">
+  <div class="d-flex justify-content-between align-items-center">
+
+    <!-- Parent item link or plain div -->
+    <ng-container *ngIf="item.url; else noLink">
+      <a class="nav-link d-flex align-items-center gap-2"
+         [routerLink]="item.url"
+         routerLinkActive="active-nav">
+        <mat-icon>{{ item.icon }}</mat-icon>
+        <span>{{ item.name }}</span>
+      </a>
+    </ng-container>
+
+    <ng-template #noLink>
+      <div class="nav-link d-flex align-items-center gap-2 cursor-pointer" (click)="toggleCollapse(item, $event)">
+        <mat-icon>{{ item.icon }}</mat-icon>
+        <span>{{ item.name }}</span>
+      </div>
+    </ng-template>
+
+    <!-- Chevron for items with children -->
+    <mat-icon *ngIf="item.children" (click)="toggleCollapse(item, $event)"  (touchstart)="toggleCollapseTouch(item, $event)" class="cursor-pointer">
+      {{ item.isOpen ? 'expand_less' : 'expand_more' }}
+    </mat-icon>
+  </div>
+
+  <!-- Children -->
+  <ul *ngIf="item.children && item.isOpen" class="nav flex-column ms-4 mt-1">
+    <li *ngFor="let child of item.children" class="nav-item">
+      <a class="nav-link d-flex align-items-center gap-2"
+         [routerLink]="child.url"
+         routerLinkActive="active-nav">
+        <mat-icon>{{ child.icon }}</mat-icon>
+        <span>{{ child.name }}</span>
+      </a>
+    </li>
+  </ul>
+</li>
+
+    </ul>
+  </c-sidebar-nav>
+
+  <c-sidebar-footer cSidebarToggle="appSidebar" class="border-top" style="cursor: pointer"></c-sidebar-footer>
+</c-sidebar>

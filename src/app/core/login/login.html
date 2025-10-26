@@ -1,0 +1,55 @@
+<div class="login-container">
+  <img src="https://cdn.pixabay.com/photo/2019/08/25/09/17/piling-rig-4429049_1280.jpg" alt="Background" class="login-bg" />
+  <div class="login-card">
+
+    <div class="login-logo-container">
+      <img src="assets/images/lt.png" alt="Background" class="login-logo"/>
+    </div>
+   <form (ngSubmit)="onSubmit()" #loginForm="ngForm">
+
+    <div class="form-group">
+      <label for="email">Email:</label>
+      <input
+        type="email"
+        id="email"
+        name="email"
+        class="form-control"
+        placeholder="Enter your Email Address"
+        [(ngModel)]="loginData.email"
+        required
+        email
+        #emailCtrl="ngModel"
+      />
+      <div class="error" [hidden]="!(emailCtrl.invalid && emailCtrl.touched)">
+        <small [hidden]="!emailCtrl.errors?.['required']">Email is required.</small>
+        <small [hidden]="!emailCtrl.errors?.['email']">Enter a valid email.</small>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="password">Password:</label>
+      <input
+        type="password"
+        id="password"
+        name="password"
+        class="form-control"
+        placeholder="Enter your Password"
+        [(ngModel)]="loginData.password"
+        required
+        minlength="6"
+        #passwordCtrl="ngModel"
+      />
+      <div class="error" [hidden]="!(passwordCtrl.invalid && passwordCtrl.touched)">
+        <small [hidden]="!passwordCtrl.errors?.['required']">Password is required.</small>
+        <small [hidden]="!passwordCtrl.errors?.['minlength']">
+          Minimum 6 characters required.
+        </small>
+      </div>
+    </div>
+
+    <button type="submit" [disabled]="loginForm.invalid">Login</button>
+  </form>
+   <p [hidden]="!message" class="success">{{ message }}</p>
+  </div>
+</div>
+
