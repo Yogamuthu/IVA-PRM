@@ -163,7 +163,7 @@ ngOnDestroy() {
 }
 
    // Expand/Collapse Group Items
- toggleCollapse(item: NavItem, event?: Event) {
+toggleCollapse(item: NavItem, event?: Event) {
   console.log('toggleCollapse called', {
     itemName: item.name,
     currentOpenState: item.isOpen,
@@ -172,6 +172,7 @@ ngOnDestroy() {
   });
   
   if (event) {
+    event.preventDefault();
     event.stopPropagation();
   }
   
@@ -196,6 +197,7 @@ closeAllDropdowns() {
     isOpen: false
   }));
   this.navItems.set(updatedItems);
+
 }
 
   isActive(item: NavItem): boolean {

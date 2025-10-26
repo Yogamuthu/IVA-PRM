@@ -60,7 +60,9 @@
     </ng-template>
 
     <!-- Chevron for items with children -->
-    <mat-icon *ngIf="item.children" (click)="toggleCollapse(item, $event)"  (touchstart)="toggleCollapseTouch(item, $event)" class="cursor-pointer">
+    <mat-icon *ngIf="item.children" (click)="toggleCollapse(item, $event)"
+            (touchend)="toggleCollapseTouch(item, $event)"
+            class="cursor-pointer dropdown-toggle">
       {{ item.isOpen ? 'expand_less' : 'expand_more' }}
     </mat-icon>
   </div>

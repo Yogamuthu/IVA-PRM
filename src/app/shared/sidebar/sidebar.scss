@@ -85,6 +85,15 @@
     z-index: 1050; // Ensure sidebar is above content
     overflow-y: auto;
     box-shadow: 2px 0 5px rgba(0,0,0,0.1); // Add shadow for better visibility
+    height: 100vh;
+  }
+
+  .dropdown-toggle {
+    z-index: 2;
+  }
+
+  .cursor-pointer {
+    z-index: 2;
   }
   
   // Hide backdrop-related elements
