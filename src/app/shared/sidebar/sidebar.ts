@@ -103,7 +103,7 @@ ngOnInit() {
     //  Use a named handler so we can remove it later
     window.addEventListener('resize', this.resizeHandler);
 
-    //  Reapply visibility after first render to ensure correct state
+    // ✅ Reapply visibility after first render to ensure correct state
     setTimeout(() => {
       if (!this.isMobile()) {
         this.sidebarVisible.set(true);
@@ -165,8 +165,8 @@ ngOnDestroy() {
 }
 
    // Expand/Collapse Group Items
-toggleCollapse(item: any) {
-  
+toggleCollapse(item: any, event?: Event) {
+  if (event) event.stopPropagation();
   item.isOpen = !item.isOpen;
   console.log('Toggled:', item.name, 'isOpen:', item.isOpen);
   this.navItems.update(items => [...items]);
