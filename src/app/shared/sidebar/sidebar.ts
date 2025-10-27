@@ -120,27 +120,33 @@ ngOnDestroy() {
 }
 
     
-  checkScreenSize() {
+ checkScreenSize() {
   if (isPlatformBrowser(this.platformId)) {
     const width = window.innerWidth;
-    const isMobile = width < 769;           // <769px: Mobile
-    const isTabletOrDesktop = width >= 769; // ≥769px: Tablet + Desktop
 
-    this.isMobile.set(isMobile);
+    // ✅ Detect if device has touch support
+    const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
 
-    if (isMobile) {
-      // --- Mobile behavior ---
+    // ✅ Treat as mobile/tablet if screen ≤ 991px OR it's a touch device
+    const isMobileOrTablet = width <= 991 || isTouchDevice;
+
+    // Update reactive signal
+    this.isMobile.set(isMobileOrTablet);
+
+    if (isMobileOrTablet) {
+      // --- Mobile / Tablet behavior ---
       this.sidebarVisible.set(false);
-      this.sideNavMode = 'over';   // Overlay mode
-      this.hasBackdrop = true;     // ✅ Enable backdrop for mobile
-    } else if (isTabletOrDesktop) {
-      // --- Tablet + Desktop behavior ---
+      this.sideNavMode = 'over';   // Overlay mode for touch devices
+      this.hasBackdrop = true;     // ✅ Backdrop for better UX
+    } else {
+      // --- Desktop behavior ---
       this.sidebarVisible.set(true);
-      this.sideNavMode = 'side';   // Fixed sidebar
-      this.hasBackdrop = false;    // ✅ No backdrop for tablet/desktop
+      this.sideNavMode = 'side';   // Persistent sidebar
+      this.hasBackdrop = false;    // No backdrop for desktop
     }
+
   } else {
-    // --- SSR fallback ---
+    // --- SSR fallback (Server-side Rendering) ---
     this.isMobile.set(false);
     this.sidebarVisible.set(true);
     this.sideNavMode = 'side';
