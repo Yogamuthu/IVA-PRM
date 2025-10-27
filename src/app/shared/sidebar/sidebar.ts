@@ -100,10 +100,10 @@ ngOnInit() {
   this.checkScreenSize();
 
   if (isPlatformBrowser(this.platformId)) {
-    // ✅ Use a named handler so we can remove it later
+    //  Use a named handler so we can remove it later
     window.addEventListener('resize', this.resizeHandler);
 
-    // ✅ Reapply visibility after first render to ensure correct state
+    //  Reapply visibility after first render to ensure correct state
     setTimeout(() => {
       if (!this.isMobile()) {
         this.sidebarVisible.set(true);
@@ -120,33 +120,31 @@ ngOnDestroy() {
 }
 
     
- checkScreenSize() {
+  checkScreenSize() {
   if (isPlatformBrowser(this.platformId)) {
     const width = window.innerWidth;
 
-    // ✅ Detect if device has touch support
+    // Detect touch devices (phones + tablets)
     const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
 
-    // ✅ Treat as mobile/tablet if screen ≤ 991px OR it's a touch device
+    // Treat all devices up to 991px or touch devices as "mobile/tablet"
     const isMobileOrTablet = width <= 991 || isTouchDevice;
 
-    // Update reactive signal
     this.isMobile.set(isMobileOrTablet);
 
     if (isMobileOrTablet) {
-      // --- Mobile / Tablet behavior ---
-      this.sidebarVisible.set(false);
-      this.sideNavMode = 'over';   // Overlay mode for touch devices
-      this.hasBackdrop = true;     // ✅ Backdrop for better UX
+      // --- Mobile + Tablet behavior ---
+      this.sidebarVisible.set(false);   // Start closed
+      this.sideNavMode = 'over';        // Overlay mode
+      this.hasBackdrop = true;          // ✅ Enable backdrop
     } else {
       // --- Desktop behavior ---
-      this.sidebarVisible.set(true);
-      this.sideNavMode = 'side';   // Persistent sidebar
-      this.hasBackdrop = false;    // No backdrop for desktop
+      this.sidebarVisible.set(true);    // Always visible
+      this.sideNavMode = 'side';        // Fixed sidebar
+      this.hasBackdrop = false;         // ❌ No backdrop
     }
-
   } else {
-    // --- SSR fallback (Server-side Rendering) ---
+    // --- SSR fallback ---
     this.isMobile.set(false);
     this.sidebarVisible.set(true);
     this.sideNavMode = 'side';
@@ -172,15 +170,19 @@ ngOnDestroy() {
 
    // Expand/Collapse Group Items
 toggleCollapse(item: NavItem, event?: Event) {
-  if (event) event.stopPropagation(); // Prevent routerLink clicks or bubbling
-  item.isOpen = !item.isOpen;
-  this.navItems.update(items => [...items]);
-}
-
-closeSidebarIfMobile() {
-  if (this.isMobile()) {
-    this.sidebarVisible.set(false);
+  if (event) {
+    event.stopPropagation();
+    event.preventDefault(); // Stop link navigation when tapping
   }
+
+  // Close all other dropdowns if you want accordion behavior
+  this.navItems.update(items =>
+    items.map(i =>
+      i === item ? { ...i, isOpen: !i.isOpen } : { ...i, isOpen: false }
+    )
+  );
+
+  console.log('Toggled:', item.name, 'isOpen:', item.isOpen);
 }
 
 

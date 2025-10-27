@@ -26,7 +26,7 @@
 }
 
 /* --- Mobile View (<768px): Slide In/Out --- */
-@media (max-width: 767px) {
+@media (max-width: 768px) {
   .sidebar-custom {
     transform: translateX(-100%); /* Hidden by default */
   }
@@ -48,6 +48,8 @@
   }
 }
 
+
+
 /* Active link highlight */
 .active-nav {
   background-color: #003F72 !important;
@@ -63,8 +65,5 @@
   transform: translateX(0) !important;
 }
 
-.sidebar-custom ul ul {
-  display: block !important;
-  overflow: visible !important;
-}
+
 

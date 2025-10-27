@@ -51,7 +51,8 @@
       <a class="nav-link d-flex align-items-center gap-2"
          [routerLink]="item.url"
          routerLinkActive="active-nav"
-         >
+         (click)="item.children ? $event.preventDefault() : null"
+         (touchend)="item.children ? $event.preventDefault() : null">
         <mat-icon>{{ item.icon }}</mat-icon>
         <span>{{ item.name }}</span>
       </a>
@@ -77,8 +78,7 @@
     <li *ngFor="let child of item.children" class="nav-item">
       <a class="nav-link d-flex align-items-center gap-2"
          [routerLink]="child.url"
-         routerLinkActive="active-nav"
-         (click)="closeSidebarIfMobile()">
+         routerLinkActive="active-nav">
         <mat-icon>{{ child.icon }}</mat-icon>
         <span>{{ child.name }}</span>
       </a>
