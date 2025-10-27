@@ -120,41 +120,34 @@ ngOnDestroy() {
 }
 
     
-   checkScreenSize() {
+  checkScreenSize() {
   if (isPlatformBrowser(this.platformId)) {
     const width = window.innerWidth;
-    const mobile = width < 769;        // Mobile: < 768px
-    const tablet = width >= 769 && width <= 991; // Tablet: 768px - 991px
-    const desktop = width > 991;       // Desktop: > 991px
+    const isMobile = width < 769;           // <769px: Mobile
+    const isTabletOrDesktop = width >= 769; // ≥769px: Tablet + Desktop
 
-    this.isMobile.set(mobile);
+    this.isMobile.set(isMobile);
 
-    if (mobile) {
-      // Mobile behavior
+    if (isMobile) {
+      // --- Mobile behavior ---
       this.sidebarVisible.set(false);
-      this.sideNavMode = 'over';
-      this.hasBackdrop = false;  // Changed: No backdrop for mobile
-    } else if (tablet) {
-      // Tablet behavior
+      this.sideNavMode = 'over';   // Overlay mode
+      this.hasBackdrop = true;     // ✅ Enable backdrop for mobile
+    } else if (isTabletOrDesktop) {
+      // --- Tablet + Desktop behavior ---
       this.sidebarVisible.set(true);
-      this.sideNavMode = 'side';
-      this.hasBackdrop = false;  // No backdrop for tablet
-    } else {
-      // Desktop behavior
-      this.sidebarVisible.set(true);
-      this.sideNavMode = 'side';
-      this.hasBackdrop = false;  // No backdrop for desktop
+      this.sideNavMode = 'side';   // Fixed sidebar
+      this.hasBackdrop = false;    // ✅ No backdrop for tablet/desktop
     }
   } else {
-    // Server-side render fallback
+    // --- SSR fallback ---
     this.isMobile.set(false);
     this.sidebarVisible.set(true);
     this.sideNavMode = 'side';
-    this.hasBackdrop = false;  // No backdrop by default
+    this.hasBackdrop = false;
   }
 }
 
-  
 
   // Triggered by breadcrumb/menu icon
   toggleSidebar() {
@@ -172,25 +165,13 @@ ngOnDestroy() {
 }
 
    // Expand/Collapse Group Items
- toggleCollapse(item: NavItem, event?: Event) {
-  if (event) {
-    event.preventDefault();
-    event.stopPropagation();
-  }
-
-  // Close all other dropdowns (optional)
-  this.navItems.update(items =>
-    items.map(i => ({
-      ...i,
-      isOpen: i === item ? !i.isOpen : false
-    }))
-  );
-
-  // Ensure the sidebar stays open on tablet/desktop
-  if (!this.isMobile()) {
-    this.sidebarVisible.set(true);
-  }
+toggleCollapse(item: any, event?: Event) {
+  if (event) event.stopPropagation();
+  item.isOpen = !item.isOpen;
+  console.log('Toggled:', item.name, 'isOpen:', item.isOpen);
+  this.navItems.update(items => [...items]);
 }
+
 
 
 closeAllDropdowns() {

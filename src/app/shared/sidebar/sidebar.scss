@@ -43,6 +43,7 @@
     height: 100%;
     background: rgba(0, 0, 0, 0.4);
     z-index: 1040;
+    inset:0;
     transition: opacity 0.3s ease-in-out;
   }
 }
@@ -60,5 +61,10 @@
 .c-sidebar.show,
 .sidebar-custom.show {
   transform: translateX(0) !important;
+}
+
+.sidebar-custom ul ul {
+  display: block !important;
+  overflow: visible !important;
 }
 
