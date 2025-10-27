@@ -123,25 +123,21 @@ ngOnDestroy() {
   checkScreenSize() {
   if (isPlatformBrowser(this.platformId)) {
     const width = window.innerWidth;
+    const isMobile = width < 769;           // <769px: Mobile
+    const isTabletOrDesktop = width >= 769; // ≥769px: Tablet + Desktop
 
-    // Detect touch devices (phones + tablets)
-    const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+    this.isMobile.set(isMobile);
 
-    // Treat all devices up to 991px or touch devices as "mobile/tablet"
-    const isMobileOrTablet = width <= 991 || isTouchDevice;
-
-    this.isMobile.set(isMobileOrTablet);
-
-    if (isMobileOrTablet) {
-      // --- Mobile + Tablet behavior ---
-      this.sidebarVisible.set(false);   // Start closed
-      this.sideNavMode = 'over';        // Overlay mode
-      this.hasBackdrop = true;          // ✅ Enable backdrop
-    } else {
-      // --- Desktop behavior ---
-      this.sidebarVisible.set(true);    // Always visible
-      this.sideNavMode = 'side';        // Fixed sidebar
-      this.hasBackdrop = false;         // ❌ No backdrop
+    if (isMobile) {
+      // --- Mobile behavior ---
+      this.sidebarVisible.set(false);
+      this.sideNavMode = 'over';   // Overlay mode
+      this.hasBackdrop = true;     //  Enable backdrop for mobile
+    } else if (isTabletOrDesktop) {
+      // --- Tablet + Desktop behavior ---
+      this.sidebarVisible.set(true);
+      this.sideNavMode = 'side';   // Fixed sidebar
+      this.hasBackdrop = false;    //  No backdrop for tablet/desktop
     }
   } else {
     // --- SSR fallback ---
@@ -169,22 +165,12 @@ ngOnDestroy() {
 }
 
    // Expand/Collapse Group Items
-toggleCollapse(item: NavItem, event?: Event) {
-  if (event) {
-    event.stopPropagation();
-    event.preventDefault(); // Stop link navigation when tapping
-  }
-
-  // Close all other dropdowns if you want accordion behavior
-  this.navItems.update(items =>
-    items.map(i =>
-      i === item ? { ...i, isOpen: !i.isOpen } : { ...i, isOpen: false }
-    )
-  );
-
+toggleCollapse(item: any) {
+  
+  item.isOpen = !item.isOpen;
   console.log('Toggled:', item.name, 'isOpen:', item.isOpen);
+  this.navItems.update(items => [...items]);
 }
-
 
 
 
