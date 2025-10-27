@@ -4,8 +4,7 @@
     <mat-icon>menu</mat-icon>
   </button>
 
-  <!-- Mobile backdrop -->
-  <div *ngIf="isMobile() && sidebarVisible() && hasBackdrop" class="mobile-backdrop d-lg-none" (click)="closeSidebar()"></div>
+  
 
   <!-- Breadcrumb -->
   <nav aria-label="breadcrumb" [class.show]="sidebarVisible()">
@@ -18,22 +17,24 @@
   </nav>
 </div>
 
+<!-- Mobile backdrop -->
+  <div *ngIf="isMobile() && sidebarVisible()" class="mobile-backdrop d-lg-none" (click)="toggleSidebar()"></div>
+
 <!-- Sidebar -->
 <c-sidebar
   #appSidebar="cSidebar"
   [visible]="sidebarVisible()"
   (visibleChange)="handleVisibilityChange($event)"
   class="sidebar-custom"
-  [ngClass]="{ 'show': sidebarVisible() }"
+  [class.show]="sidebarVisible()" 
   position="fixed"
   [overlaid]="isMobile()"
-  [backdrop]="false"
 >
   <c-sidebar-header class="sidebar-header-custom border-bottom">
     <c-sidebar-brand class="fw-bold fs-5 text-primary">Piling Rig Monitoring</c-sidebar-brand>
     <!-- Close button -->
     <button *ngIf="isMobile()" class="btn btn-sm btn-outline-secondary border-0 sidebar-close-btn" 
-      (click)="closeSidebar()" aria-label="Close sidebar" type="button">
+      (click)="closeSidebar()" (touchend)="closeSidebar()" aria-label="Close sidebar" type="button">
       <mat-icon>close</mat-icon>
     </button>
   </c-sidebar-header>
@@ -61,14 +62,13 @@
     </ng-template>
 
     <!-- Chevron for items with children -->
-    <mat-icon *ngIf="item.children" (click)="toggleCollapse(item, $event); $event.stopPropagation()"
-            
-            class="cursor-pointer dropdown-toggle">
+    <mat-icon *ngIf="item.children" (click)="toggleCollapse(item, $event)" class="cursor-pointer">
       {{ item.isOpen ? 'expand_less' : 'expand_more' }}
     </mat-icon>
   </div>
 
   <!-- Children -->
+  <c-collapse [visible]="item.isOpen">
   <ul *ngIf="item.children && item.isOpen" class="nav flex-column ms-4 mt-1">
     <li *ngFor="let child of item.children" class="nav-item">
       <a class="nav-link d-flex align-items-center gap-2"
@@ -79,6 +79,7 @@
       </a>
     </li>
   </ul>
+  </c-collapse>
 </li>
 
     </ul>

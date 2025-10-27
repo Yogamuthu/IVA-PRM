@@ -74,22 +74,14 @@ export class Sidebar implements OnInit {
   constructor(private router: Router, @Inject(PLATFORM_ID) private platformId: Object) {
     
 
-   // Auto close sidebar on route change (mobile only)
-this.router.events.subscribe(event => {
-  if(event instanceof NavigationEnd){
-    this.updateBreadcrumb();
-    
-      if (this.isMobile()) {
-        setTimeout(() => {
-        this.sidebarVisible.set(false);
-        // Close all dropdowns when closing the sidebar
-        this.closeAllDropdowns();
-      }, 150);
-      } else {
-        this.closeAllDropdowns();
+    // Auto close sidebar on route change (mobile only)
+    this.router.events.subscribe(event => {
+      if(event instanceof NavigationEnd){
+        this.updateBreadcrumb();
+        if (this.isMobile()) 
+          this.sidebarVisible.set(false);
       }
-  }
-});
+    });
     
    
 
@@ -98,28 +90,37 @@ this.router.events.subscribe(event => {
       console.log('Sidebar visible:', this.sidebarVisible());
     });
   }
-
   private resizeTimeout: any;
+  private resizeHandler = () => {
+  clearTimeout(this.resizeTimeout);
+  this.resizeTimeout = setTimeout(() => this.checkScreenSize(), 100);
+};
 
-ngOnInit() { 
+ngOnInit() {
   this.checkScreenSize();
 
   if (isPlatformBrowser(this.platformId)) {
-    window.addEventListener('resize', () => {
-      clearTimeout(this.resizeTimeout);
-      this.resizeTimeout = setTimeout(() => this.checkScreenSize(), 100);
-    });
+    // ✅ Use a named handler so we can remove it later
+    window.addEventListener('resize', this.resizeHandler);
+
+    // ✅ Reapply visibility after first render to ensure correct state
+    setTimeout(() => {
+      if (!this.isMobile()) {
+        this.sidebarVisible.set(true);
+      }
+    }, 0);
   }
 }
 
 ngOnDestroy() {
   if (isPlatformBrowser(this.platformId)) {
-    window.removeEventListener('resize', () => {});
+    window.removeEventListener('resize', this.resizeHandler);
     clearTimeout(this.resizeTimeout);
   }
 }
+
     
-  checkScreenSize() {
+   checkScreenSize() {
   if (isPlatformBrowser(this.platformId)) {
     const width = window.innerWidth;
     const mobile = width < 769;        // Mobile: < 768px
@@ -163,39 +164,33 @@ ngOnDestroy() {
     }
   }
 
- closeSidebar() {
+  closeSidebar() {
   if (this.isMobile()) {
     this.sidebarVisible.set(false);
     this.onToggle.emit(false);
-    this.closeAllDropdowns();
   }
 }
 
    // Expand/Collapse Group Items
-toggleCollapse(item: NavItem, event?: Event) {
+ toggleCollapse(item: NavItem, event?: Event) {
   if (event) {
     event.preventDefault();
     event.stopPropagation();
   }
 
-  // Deep clone navItems to trigger signal update
-  const updatedItems = this.navItems().map(navItem =>
-  navItem === item ? { ...navItem, isOpen: !navItem.isOpen } : { ...navItem, isOpen: false }
+  // Close all other dropdowns (optional)
+  this.navItems.update(items =>
+    items.map(i => ({
+      ...i,
+      isOpen: i === item ? !i.isOpen : false
+    }))
   );
-  
-  this.navItems.set(updatedItems);
 
-  // For mobile: ensure sidebar is visible when opening dropdown
-  if (this.isMobile() && !this.sidebarVisible()) {
+  // Ensure the sidebar stays open on tablet/desktop
+  if (!this.isMobile()) {
     this.sidebarVisible.set(true);
-    // Add a small delay to ensure the sidebar is fully visible before continuing
-    setTimeout(() => {
-      // Force change detection
-      this.navItems.set([...this.navItems()]);
-    }, 100);
   }
 }
-
 
 
 closeAllDropdowns() {
@@ -204,7 +199,6 @@ closeAllDropdowns() {
     isOpen: false
   }));
   this.navItems.set(updatedItems);
-
 }
 
   isActive(item: NavItem): boolean {
@@ -225,20 +219,10 @@ closeAllDropdowns() {
     return '/' + parts.slice(0, index).join('/').toLowerCase();
   }
 
-handleVisibilityChange(visible: boolean) {
+  handleVisibilityChange(visible: boolean) {
   // Only update if the change is different from current state
-  // and if it's not being triggered by an outside click
   if (visible !== this.sidebarVisible()) {
-    // Only allow closing if the sidebar is already visible
-    // This prevents outside clicks from closing the sidebar
-    if (visible || this.sidebarVisible()) {
-      this.sidebarVisible.set(visible);
-      
-      // If we're on mobile and the sidebar is being closed, close all dropdowns
-      if (this.isMobile() && !visible) {
-        this.closeAllDropdowns();
-      }
-    }
+    this.sidebarVisible.set(visible);
   }
 }
 
