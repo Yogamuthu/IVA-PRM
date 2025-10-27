@@ -103,7 +103,7 @@ ngOnInit() {
     //  Use a named handler so we can remove it later
     window.addEventListener('resize', this.resizeHandler);
 
-    // ✅ Reapply visibility after first render to ensure correct state
+    // Reapply visibility after first render to ensure correct state
     setTimeout(() => {
       if (!this.isMobile()) {
         this.sidebarVisible.set(true);
@@ -112,12 +112,12 @@ ngOnInit() {
   }
 }
 
-ngOnDestroy() {
-  if (isPlatformBrowser(this.platformId)) {
-    window.removeEventListener('resize', this.resizeHandler);
-    clearTimeout(this.resizeTimeout);
-  }
-}
+// ngOnDestroy() {
+//   if (isPlatformBrowser(this.platformId)) {
+//     window.removeEventListener('resize', this.resizeHandler);
+//     clearTimeout(this.resizeTimeout);
+//   }
+// }
 
     
   checkScreenSize() {
@@ -165,36 +165,12 @@ ngOnDestroy() {
 }
 
    // Expand/Collapse Group Items
-toggleCollapse(item: any) {
+toggleCollapse(item: any, event?: Event) {
+  if (event) event.stopPropagation();
   item.isOpen = !item.isOpen;
-  // Force reactivity for CoreUI collapse
+  console.log('Toggled:', item.name, 'isOpen:', item.isOpen);
   this.navItems.update(items => [...items]);
 }
-
-onItemClick(item: NavItem, event: Event) {
-  if (item.children) {
-    event.preventDefault();
-    event.stopPropagation();
-    this.toggleCollapse(item);
-  } else {
-    this.closeSidebarIfMobile();
-  }
-}
-
-onTouchItem(item: NavItem, event: TouchEvent) {
-  // Prevent duplicate click after touch
-  event.preventDefault();
-  event.stopPropagation();
-  this.toggleCollapse(item);
-}
-
-closeSidebarIfMobile() {
-  if (this.isMobile()) {
-    this.sidebarVisible.set(false);
-    this.onToggle.emit(false);
-  }
-}
-
 
 
 
@@ -239,6 +215,14 @@ closeAllDropdowns() {
     return true; // Default for server-side
   }
 
+  handleItemClick(item: NavItem, event: Event) {
+  if (item.children) {
+    this.toggleCollapse(item, event);
+  } else if (item.url) {
+    this.router.navigate([item.url]);
+    this.closeSidebar();
+  }
+}
 
   
  
