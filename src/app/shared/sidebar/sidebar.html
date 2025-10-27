@@ -43,7 +43,9 @@
     <ul class="nav flex-column">
      <li *ngFor="let item of navItems()" class="nav-item">
   <div class="d-flex justify-content-between align-items-center"
-          (click)="toggleCollapse(item, $event)">
+          (click)="toggleCollapse(item)"
+          (click)="onItemClick(item, $event)"
+          (touchend)="onTouchItem(item, $event)">
 
     <!-- Parent item link or plain div -->
     <ng-container *ngIf="item.url; else noLink">
@@ -76,7 +78,8 @@
     <li *ngFor="let child of item.children" class="nav-item">
       <a class="nav-link d-flex align-items-center gap-2"
          [routerLink]="child.url"
-         routerLinkActive="active-nav">
+         routerLinkActive="active-nav"
+         (click)="closeSidebarIfMobile()">
         <mat-icon>{{ child.icon }}</mat-icon>
         <span>{{ child.name }}</span>
       </a>

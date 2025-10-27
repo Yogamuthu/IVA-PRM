@@ -165,12 +165,36 @@ ngOnDestroy() {
 }
 
    // Expand/Collapse Group Items
-toggleCollapse(item: any, event?: Event) {
-  if (event) event.stopPropagation();
+toggleCollapse(item: any) {
   item.isOpen = !item.isOpen;
-  console.log('Toggled:', item.name, 'isOpen:', item.isOpen);
+  // Force reactivity for CoreUI collapse
   this.navItems.update(items => [...items]);
 }
+
+onItemClick(item: NavItem, event: Event) {
+  if (item.children) {
+    event.preventDefault();
+    event.stopPropagation();
+    this.toggleCollapse(item);
+  } else {
+    this.closeSidebarIfMobile();
+  }
+}
+
+onTouchItem(item: NavItem, event: TouchEvent) {
+  // Prevent duplicate click after touch
+  event.preventDefault();
+  event.stopPropagation();
+  this.toggleCollapse(item);
+}
+
+closeSidebarIfMobile() {
+  if (this.isMobile()) {
+    this.sidebarVisible.set(false);
+    this.onToggle.emit(false);
+  }
+}
+
 
 
 
