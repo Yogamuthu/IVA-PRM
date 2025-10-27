@@ -74,15 +74,22 @@ export class Sidebar implements OnInit {
   constructor(private router: Router, @Inject(PLATFORM_ID) private platformId: Object) {
     
 
-    // Auto close sidebar on route change (mobile only)
-    this.router.events.subscribe(event => {
-      if(event instanceof NavigationEnd){
-        this.updateBreadcrumb();
+   // Auto close sidebar on route change (mobile only)
+this.router.events.subscribe(event => {
+  if(event instanceof NavigationEnd){
+    this.updateBreadcrumb();
+    
+      if (this.isMobile()) {
+        setTimeout(() => {
+        this.sidebarVisible.set(false);
+        // Close all dropdowns when closing the sidebar
         this.closeAllDropdowns();
-        if (this.isMobile()) 
-          this.sidebarVisible.set(false);
+      }, 150);
+      } else {
+        this.closeAllDropdowns();
       }
-    });
+  }
+});
     
    
 
@@ -125,7 +132,7 @@ ngOnDestroy() {
       // Mobile behavior
       this.sidebarVisible.set(false);
       this.sideNavMode = 'over';
-      this.hasBackdrop = false;  // Changed: No backdrop for mobile
+      this.hasBackdrop = true;  // Changed: Add backdrop for mobile
     } else if (tablet) {
       // Tablet behavior
       this.sidebarVisible.set(true);
@@ -171,19 +178,20 @@ toggleCollapse(item: NavItem, event?: Event) {
   }
 
   // Deep clone navItems to trigger signal update
-  const updatedItems = this.navItems().map(navItem => {
-    if (navItem === item) {
-      return { ...navItem, isOpen: !navItem.isOpen };
-    }
-    // Close all others (accordion behavior)
-    return { ...navItem, isOpen: false };
-  });
-
+  const updatedItems = this.navItems().map(navItem =>
+  navItem === item ? { ...navItem, isOpen: !navItem.isOpen } : { ...navItem, isOpen: false }
+  );
+  
   this.navItems.set(updatedItems);
 
   // For mobile: ensure sidebar is visible when opening dropdown
   if (this.isMobile() && !this.sidebarVisible()) {
     this.sidebarVisible.set(true);
+    // Add a small delay to ensure the sidebar is fully visible before continuing
+    setTimeout(() => {
+      // Force change detection
+      this.navItems.set([...this.navItems()]);
+    }, 100);
   }
 }
 
@@ -216,10 +224,15 @@ closeAllDropdowns() {
     return '/' + parts.slice(0, index).join('/').toLowerCase();
   }
 
-  handleVisibilityChange(visible: boolean) {
+ handleVisibilityChange(visible: boolean) {
   // Only update if the change is different from current state
   if (visible !== this.sidebarVisible()) {
     this.sidebarVisible.set(visible);
+    
+    // If we're on mobile and the sidebar is being closed, close all dropdowns
+    if (this.isMobile() && !visible) {
+      this.closeAllDropdowns();
+    }
   }
 }
 

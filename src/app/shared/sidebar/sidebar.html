@@ -5,7 +5,7 @@
   </button>
 
   <!-- Mobile backdrop -->
-  <div *ngIf="isMobile() && sidebarVisible()" class="mobile-backdrop d-lg-none" (click)="toggleSidebar()"></div>
+  <div *ngIf="isMobile() && sidebarVisible() && hasBackdrop" class="mobile-backdrop d-lg-none" (click)="closeSidebar()"></div>
 
   <!-- Breadcrumb -->
   <nav aria-label="breadcrumb" [class.show]="sidebarVisible()">
@@ -27,6 +27,7 @@
   [ngClass]="{ 'show': sidebarVisible() }"
   position="fixed"
   [overlaid]="isMobile()"
+  [backdrop]="hasBackdrop"
 >
   <c-sidebar-header class="sidebar-header-custom border-bottom">
     <c-sidebar-brand class="fw-bold fs-5 text-primary">Piling Rig Monitoring</c-sidebar-brand>
@@ -60,7 +61,7 @@
     </ng-template>
 
     <!-- Chevron for items with children -->
-    <mat-icon *ngIf="item.children" (click)="toggleCollapse(item, $event)"
+    <mat-icon *ngIf="item.children" (click)="toggleCollapse(item, $event); $event.stopPropagation()"
             
             class="cursor-pointer dropdown-toggle">
       {{ item.isOpen ? 'expand_less' : 'expand_more' }}
