@@ -75,13 +75,13 @@ export class Sidebar implements OnInit {
     
 
     // Auto close sidebar on route change (mobile only)
-    this.router.events.subscribe(event => {
-      if(event instanceof NavigationEnd){
-        this.updateBreadcrumb();
-        if (this.isMobile()) 
-          this.sidebarVisible.set(false);
-      }
-    });
+    // this.router.events.subscribe(event => {
+    //   if(event instanceof NavigationEnd){
+    //     this.updateBreadcrumb();
+    //     if (this.isMobile()) 
+    //       this.sidebarVisible.set(false);
+    //   }
+    // });
     
    
 
@@ -165,12 +165,18 @@ ngOnDestroy() {
 }
 
    // Expand/Collapse Group Items
-toggleCollapse(item: any, event?: Event) {
-  if (event) event.stopPropagation();
+toggleCollapse(item: NavItem, event?: Event) {
+  if (event) event.stopPropagation(); // Prevent routerLink clicks or bubbling
   item.isOpen = !item.isOpen;
-  console.log('Toggled:', item.name, 'isOpen:', item.isOpen);
   this.navItems.update(items => [...items]);
 }
+
+closeSidebarIfMobile() {
+  if (this.isMobile()) {
+    this.sidebarVisible.set(false);
+  }
+}
+
 
 
 
