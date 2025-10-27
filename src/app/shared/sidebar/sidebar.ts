@@ -78,6 +78,7 @@ export class Sidebar implements OnInit {
     this.router.events.subscribe(event => {
       if(event instanceof NavigationEnd){
         this.updateBreadcrumb();
+        this.closeAllDropdowns();
         if (this.isMobile()) 
           this.sidebarVisible.set(false);
       }
@@ -164,32 +165,29 @@ ngOnDestroy() {
 
    // Expand/Collapse Group Items
 toggleCollapse(item: NavItem, event?: Event) {
-  console.log('toggleCollapse called', {
-    itemName: item.name,
-    currentOpenState: item.isOpen,
-    isMobile: this.isMobile(),
-    sidebarVisible: this.sidebarVisible()
-  });
-  
   if (event) {
     event.preventDefault();
     event.stopPropagation();
   }
-  
-  item.isOpen = !item.isOpen;
-  this.navItems.update(n => [...n]);
 
+  // Deep clone navItems to trigger signal update
+  const updatedItems = this.navItems().map(navItem => {
+    if (navItem === item) {
+      return { ...navItem, isOpen: !navItem.isOpen };
+    }
+    // Close all others (accordion behavior)
+    return { ...navItem, isOpen: false };
+  });
+
+  this.navItems.set(updatedItems);
+
+  // For mobile: ensure sidebar is visible when opening dropdown
   if (this.isMobile() && !this.sidebarVisible()) {
-    console.log('Opening sidebar for mobile dropdown');
     this.sidebarVisible.set(true);
   }
 }
 
-toggleCollapseTouch(item: NavItem, event: TouchEvent) {
-  event.preventDefault();
-  event.stopPropagation();
-  this.toggleCollapse(item);
-}
+
 
 closeAllDropdowns() {
   const updatedItems = this.navItems().map(item => ({

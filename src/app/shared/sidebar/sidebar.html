@@ -32,7 +32,7 @@
     <c-sidebar-brand class="fw-bold fs-5 text-primary">Piling Rig Monitoring</c-sidebar-brand>
     <!-- Close button -->
     <button *ngIf="isMobile()" class="btn btn-sm btn-outline-secondary border-0 sidebar-close-btn" 
-      (click)="closeSidebar()" (touchend)="closeSidebar()" aria-label="Close sidebar" type="button">
+      (click)="closeSidebar()" aria-label="Close sidebar" type="button">
       <mat-icon>close</mat-icon>
     </button>
   </c-sidebar-header>
@@ -61,7 +61,7 @@
 
     <!-- Chevron for items with children -->
     <mat-icon *ngIf="item.children" (click)="toggleCollapse(item, $event)"
-            (touchend)="toggleCollapseTouch(item, $event)"
+            
             class="cursor-pointer dropdown-toggle">
       {{ item.isOpen ? 'expand_less' : 'expand_more' }}
     </mat-icon>
