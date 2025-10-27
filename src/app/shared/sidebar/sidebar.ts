@@ -119,7 +119,7 @@ ngOnDestroy() {
   }
 }
     
-   checkScreenSize() {
+  checkScreenSize() {
   if (isPlatformBrowser(this.platformId)) {
     const width = window.innerWidth;
     const mobile = width < 769;        // Mobile: < 768px
@@ -132,7 +132,7 @@ ngOnDestroy() {
       // Mobile behavior
       this.sidebarVisible.set(false);
       this.sideNavMode = 'over';
-      this.hasBackdrop = true;  // Changed: Add backdrop for mobile
+      this.hasBackdrop = false;  // Changed: No backdrop for mobile
     } else if (tablet) {
       // Tablet behavior
       this.sidebarVisible.set(true);
@@ -163,10 +163,11 @@ ngOnDestroy() {
     }
   }
 
-  closeSidebar() {
+ closeSidebar() {
   if (this.isMobile()) {
     this.sidebarVisible.set(false);
     this.onToggle.emit(false);
+    this.closeAllDropdowns();
   }
 }
 
@@ -224,14 +225,19 @@ closeAllDropdowns() {
     return '/' + parts.slice(0, index).join('/').toLowerCase();
   }
 
- handleVisibilityChange(visible: boolean) {
+handleVisibilityChange(visible: boolean) {
   // Only update if the change is different from current state
+  // and if it's not being triggered by an outside click
   if (visible !== this.sidebarVisible()) {
-    this.sidebarVisible.set(visible);
-    
-    // If we're on mobile and the sidebar is being closed, close all dropdowns
-    if (this.isMobile() && !visible) {
-      this.closeAllDropdowns();
+    // Only allow closing if the sidebar is already visible
+    // This prevents outside clicks from closing the sidebar
+    if (visible || this.sidebarVisible()) {
+      this.sidebarVisible.set(visible);
+      
+      // If we're on mobile and the sidebar is being closed, close all dropdowns
+      if (this.isMobile() && !visible) {
+        this.closeAllDropdowns();
+      }
     }
   }
 }
